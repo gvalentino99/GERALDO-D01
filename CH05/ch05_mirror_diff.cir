@@ -1,0 +1,239 @@
+
+* ============================================================
+* CH05 - Mirror-Loaded Differential Stage & Cascode Verification
+* NGspice 42
+*
+* Main verification:
+* 1. Operating Point
+* 2. AC Loaded
+* 3. AC Unloaded
+* 4. Failure 5A: Output Loading
+* 5. Failure 5B: Cascode Bias
+* 6. Failure 5C: Mirror Asymmetry
+* ============================================================
+
+.title CH05 Mirror-Loaded Differential Stage
+
+* ------------------------------------------------------------
+* 1. TRANSISTOR MODELS
+* ------------------------------------------------------------
+
+.model NMOS_CH5 NMOS (LEVEL=1 VTO=0.6 KP=200u LAMBDA=0.05)
+.model PMOS_CH5 PMOS (LEVEL=1 VTO=-0.6 KP=100u LAMBDA=0.05)
+
+* ------------------------------------------------------------
+* 2. POWER SUPPLY
+* ------------------------------------------------------------
+
+VDD vdd 0 DC 3.3
+
+* ------------------------------------------------------------
+* 3. DIFFERENTIAL INPUT
+* ------------------------------------------------------------
+
+Vicm vcm 0 DC 1.65 AC 0
+Vid  vd  0 DC 0 AC 1
+
+E1 inp vcm vd 0 0.5
+E2 inm vcm vd 0 -0.5
+
+* ------------------------------------------------------------
+* 4. MAIN STAGE: MIRROR-LOADED DIFFERENTIAL PAIR
+* ------------------------------------------------------------
+
+* PMOS Current Mirror
+M3 vdiode vdiode vdd vdd PMOS_CH5 W=25u L=1u
+M4 vout vdiode vdd vdd PMOS_CH5 W=25u L=1u
+
+* NMOS Differential Pair
+M1 vdiode inp vs 0 NMOS_CH5 W=50u L=1u
+M2 vout inm vs 0 NMOS_CH5 W=50u L=1u
+
+* Tail Current Source
+Vbt vbt 0 DC 0.80
+Mt vs vbt 0 0 NMOS_CH5 W=25u L=1u
+
+* ------------------------------------------------------------
+* 5. OUTPUT LOAD
+* ------------------------------------------------------------
+
+Cblk vout vload 10u
+RL vload 0 400k
+CL vout 0 2p
+
+* DC Reference
+Rdc vout 0 1G
+
+* ------------------------------------------------------------
+* 6. INDEPENDENT CASCODE TEST
+* ------------------------------------------------------------
+
+* Lower NMOS Bias
+Vbcas bcas 0 DC 0.80
+
+* Lower NMOS: approximately 52.4uA
+M2c vx bcas 0 0 NMOS_CH5 W=13.1u L=1u
+
+* Upper NMOS Cascode
+Vcn vcasn 0 DC 1.00
+
+Mc2 vcas_out vcasn vx 0 NMOS_CH5 W=22.2u L=1u
+
+* Resistive Load
+Rcas_load vdd vcas_out 47k
+
+* ------------------------------------------------------------
+* 7. CONTROL ANALYSIS
+* ------------------------------------------------------------
+
+.control
+
+set noaskquit
+set numdgt=7
+
+* ============================================================
+* TEST 1: OPERATING POINT
+* ============================================================
+
+echo
+echo ========================================
+echo TEST 1: NOMINAL OPERATING POINT
+echo ========================================
+
+op
+
+print v(vs) v(vdiode) v(vout) v(vload)
+
+print @m1[id] @m2[id] @m3[id] @m4[id] @mt[id]
+
+print @m2[gm] @m2[gds] @m4[gds]
+
+echo
+echo CASCODE OPERATING POINT
+
+print v(vx) v(vcas_out) @m2c[id] @mc2[id]
+
+* ============================================================
+* TEST 2: AC LOADED
+* ============================================================
+
+echo
+echo ========================================
+echo TEST 2: AC LOADED RL=400k
+echo ========================================
+
+ac dec 40 1k 100Meg
+
+meas ac av_load_db FIND vdb(vout) AT=1k
+
+let av_load_target = av_load_db - 3.0103
+
+meas ac fp_load WHEN vdb(vout)=av_load_target FALL=1
+
+print av_load_db av_load_target fp_load
+
+* ============================================================
+* TEST 3: AC UNLOADED
+* ============================================================
+
+echo
+echo ========================================
+echo TEST 3: AC UNLOADED RL=1G
+echo ========================================
+
+alter RL 1G
+
+ac dec 40 1k 100Meg
+
+meas ac av_unld_db FIND vdb(vout) AT=1k
+
+print av_unld_db
+
+* ============================================================
+* TEST 4: FAILURE 5A - LOADING DEFECT
+* ============================================================
+
+echo
+echo ========================================
+echo FAILURE 5A: RL=100k
+echo ========================================
+
+alter RL 100k
+
+ac dec 40 1k 100Meg
+
+meas ac av_f5a_db FIND vdb(vout) AT=1k
+
+print av_f5a_db
+
+* Repair 5A
+alter RL 400k
+
+* ============================================================
+* TEST 5: FAILURE 5B - CASCODE BIAS DEFECT
+* ============================================================
+
+echo
+echo ========================================
+echo FAILURE 5B: CASCODE BIAS SWEEP
+echo ========================================
+
+dc Vcn 0.5 1.5 0.05
+
+print v(vcasn) v(vx) v(vcas_out)
+
+* Restore nominal bias
+alter Vcn 1.00
+
+op
+
+echo
+echo CASCODE AFTER REPAIR
+
+print v(vx) v(vcas_out) @m2c[id] @mc2[id]
+
+* ============================================================
+* TEST 6: FAILURE 5C - MIRROR ASYMMETRY
+* ============================================================
+
+echo
+echo ========================================
+echo FAILURE 5C: MIRROR ASYMMETRY
+echo ========================================
+
+* Increase M4 width by 5 percent
+alter @m4[w] = 26.25u
+
+op
+
+print v(vout) @m2[id] @m4[id] @m3[id]
+
+* Differential offset sweep
+dc Vid -0.01 0.01 0.0001
+
+meas dc vos_5c WHEN v(vout)=2.50
+
+print vos_5c
+
+* Repair 5C
+alter @m4[w] = 25u
+
+op
+
+echo
+echo MIRROR AFTER REPAIR
+
+print v(vout) @m2[id] @m4[id]
+
+* ============================================================
+* COMPLETION
+* ============================================================
+
+echo
+echo ========================================
+echo CH05 VERIFICATION COMPLETED
+echo ========================================
+
+.endc
+
+.end

@@ -1,0 +1,60 @@
+******
+** ngspice-42 : Circuit level simulation program
+** Compiled with KLU Direct Linear Solver
+** The U. C. Berkeley CAD Group
+** Copyright 1985-1994, Regents of the University of California.
+** Copyright 2001-2023, The ngspice team.
+** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html
+** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html
+** Creation Date: Sun Mar 31 20:15:14 UTC 2024
+******
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit:
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+No. of Data Rows : 1
+v(in) = 6.000000e-01
+v(out) = 8.020478e-01
+id_ua = 4.989761e+01
+pdc_mw = 8.981570e-02
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+No. of Data Rows : 251
+av_db               =  2.462422e+01
+f_3db               =  4.628238e+06
+av_db = 2.462422e+01
+av_mag = 1.702986e+01
+target_db = 2.161422e+01
+f_3db = 4.628238e+06
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vdd                                        1.8
+in                                         0.6
+out                                   0.802048
+vin#branch                                   0
+vdd#branch                        -4.98976e-05
+
+
+No. of Data Rows : 2508
+vout_pp             =  3.398135e-01 from=  1.000000e-05 to=  2.000000e-05
+vout_min            =  6.286187e-01 at=  1.253280e-05
+vout_max            =  9.684321e-01 at=  1.753280e-05
+vout_pp = 3.398135e-01
+vout_min = 6.286187e-01
+vout_max = 9.684321e-01
+ngspice 1 ->

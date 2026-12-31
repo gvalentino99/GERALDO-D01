@@ -1,0 +1,46 @@
+* CH00 0.12 - Verifikasi Nominal, Fault (RSx10), dan Repair (Buffer 50 Ohm)
+* Step 0.2V -> 1.2V dengan edge 5ns, tACQ = 1us
+
+Vs src 0 PULSE(0.2 1.2 0 5n 5n 5u 10u)
+
+* --- 1. NOMINAL (RS = 5k, Direct) ---
+Rs_nom src n_nom1 5k
+Lp_nom n_nom1 v_nom 100n
+Cin_nom v_nom 0 200p
+Rin_nom v_nom 0 100k
+
+* --- 2. FAULT (RS = 50k, Direct) ---
+Rs_flt src n_flt1 50k
+Lp_flt n_flt1 v_flt 100n
+Cin_flt v_flt 0 200p
+Rin_flt v_flt 0 100k
+
+* --- 3. REPAIRED NOMINAL (Buffer Rin=10M, Rout=50) ---
+Rs_rnom src in_rnom 5k
+Rbuf_in1 in_rnom 0 10Meg
+Ebuf1 buf_out1 0 in_rnom 0 1.0
+Rbuf_out1 buf_out1 n_rnom1 50
+Lp_rnom n_rnom1 v_rnom 100n
+Cin_rnom v_rnom 0 200p
+Rin_rnom v_rnom 0 100k
+
+* --- 4. REPAIRED FAULT (RS=50k + Buffer Rin=10M, Rout=50) ---
+Rs_rflt src in_rflt 50k
+Rbuf_in2 in_rflt 0 10Meg
+Ebuf2 buf_out2 0 in_rflt 0 1.0
+Rbuf_out2 buf_out2 n_rflt1 50
+Lp_rflt n_rflt1 v_rflt 100n
+Cin_rflt v_rflt 0 200p
+Rin_rflt v_rflt 0 100k
+
+.tran 1n 3u
+.control
+  run
+  meas tran v_nom_1us  FIND v(v_nom)  AT=1u
+  meas tran v_flt_1us  FIND v(v_flt)  AT=1u
+  meas tran v_rnom_1us FIND v(v_rnom) AT=1u
+  meas tran v_rflt_1us FIND v(v_rflt) AT=1u
+  print v_nom_1us v_flt_1us v_rnom_1us v_rflt_1us
+  wrdata ch00_012_tran.txt v(v_nom) v(v_flt) v(v_rnom) v(v_rflt)
+.endc
+.end

@@ -1,0 +1,223 @@
+
+* ============================================================
+* CH04 - NMOS DIFFERENTIAL PAIR
+* NGspice 42
+* ============================================================
+
+.model NMOS_CH4 NMOS (LEVEL=1 VTO=0.5 KP=200u LAMBDA=0.05)
+
+* ============================================================
+* A. NOMINAL DIFFERENTIAL PAIR
+* ============================================================
+
+VDD vdd 0 DC 1.8
+
+Vicm vcm 0 DC 1.10 AC 0
+Vid vd 0 DC 0 AC 1
+
+E1 in1 vcm vd 0 0.5
+E2 in2 vcm vd 0 -0.5
+
+RD1 vdd out1 12k
+RD2 vdd out2 12k
+
+M1 out1 in1 tail 0 NMOS_CH4 W=50u L=1u
+M2 out2 in2 tail 0 NMOS_CH4 W=50u L=1u
+
+ITAIL tail 0 DC 100u
+RTAIL tail 0 1Meg
+
+* ============================================================
+* B. MISMATCH DIFFERENTIAL PAIR
+* ============================================================
+
+Vcm_m vcm_m 0 DC 1.10
+Vid_m vdm 0 DC 0
+
+E3 in3 vcm_m vdm 0 0.5
+E4 in4 vcm_m vdm 0 -0.5
+
+Vos_err in3 in3m DC 10m
+
+RD3 vdd out3 12.12k
+RD4 vdd out4 11.88k
+
+M3 out3 in3m tail_m 0 NMOS_CH4 W=50u L=1u
+M4 out4 in4 tail_m 0 NMOS_CH4 W=50u L=1u
+
+ITAIL_M tail_m 0 DC 100u
+RTAIL_M tail_m 0 1Meg
+
+* ============================================================
+* C. SIMULATION CONTROL
+* ============================================================
+
+.control
+
+set noaskquit
+
+* ------------------------------------------------------------
+* TEST 1 - OPERATING POINT
+* ------------------------------------------------------------
+
+echo
+echo "========================================"
+echo "TEST 1: NOMINAL OPERATING POINT"
+echo "========================================"
+
+op
+
+print v(vcm) v(in1) v(in2)
+print v(tail) v(out1) v(out2)
+print @m1[id] @m2[id]
+
+let itotal = @m1[id]+@m2[id]
+print itotal
+
+* ------------------------------------------------------------
+* TEST 2 - CURRENT STEERING
+* ------------------------------------------------------------
+
+echo
+echo "========================================"
+echo "TEST 2: CURRENT STEERING"
+echo "========================================"
+
+dc Vid -0.25 0.25 0.002
+
+let vod = v(out1)-v(out2)
+let id1 = @m1[id]
+let id2 = @m2[id]
+
+wrdata ch04_steering.txt id1 id2 vod
+
+* ------------------------------------------------------------
+* TEST 3 - ICMR
+* ------------------------------------------------------------
+
+echo
+echo "========================================"
+echo "TEST 3: ICMR"
+echo "========================================"
+
+dc Vicm 0.4 1.8 0.01
+
+let vout_avg = (v(out1)+v(out2))/2
+
+wrdata ch04_icmr.txt v(tail) v(out1) v(out2) vout_avg @m1[id] @m2[id]
+
+* ------------------------------------------------------------
+* TEST 4 - DIFFERENTIAL AC GAIN
+* ------------------------------------------------------------
+
+echo
+echo "========================================"
+echo "TEST 4: DIFFERENTIAL AC GAIN"
+echo "========================================"
+
+alter @Vicm[acmag] = 0
+alter @Vid[acmag] = 1
+
+ac dec 20 1k 10Meg
+
+* Create magnitude vectors explicitly
+let vod_ac = v(out1)-v(out2)
+let vod_ac_mag = mag(vod_ac)
+let out1_ac_mag = mag(v(out1))
+
+* Measure at 1 kHz
+meas ac adm_diff_lin FIND vod_ac_mag AT=1k
+meas ac adm_se_lin FIND out1_ac_mag AT=1k
+
+echo
+echo "===== DIFFERENTIAL GAIN ====="
+
+print adm_diff_lin
+print adm_se_lin
+
+* ------------------------------------------------------------
+* TEST 5 - COMMON-MODE GAIN AND CMRR
+* ------------------------------------------------------------
+
+echo
+echo "========================================"
+echo "TEST 5: COMMON-MODE GAIN AND CMRR"
+echo "========================================"
+
+alter @Vid[acmag] = 0
+alter @Vicm[acmag] = 1
+
+ac dec 20 1k 10Meg
+
+* Create magnitude vectors explicitly
+let vod_cm = v(out1)-v(out2)
+let vod_cm_mag = mag(vod_cm)
+let out1_cm_mag = mag(v(out1))
+
+* Measure at 1 kHz
+meas ac acm_se_lin FIND out1_cm_mag AT=1k
+meas ac acm_diff_lin FIND vod_cm_mag AT=1k
+
+echo
+echo "===== COMMON-MODE GAIN ====="
+
+print acm_se_lin
+print acm_diff_lin
+
+* CMRR calculation:
+* CMRR_SE = 20*log10(adm_se_lin/acm_se_lin)
+* CMRR_DIFF = 20*log10(adm_diff_lin/acm_diff_lin)
+*
+* Use measured values printed by TEST 4 and TEST 5.
+* Calculate manually to avoid cross-plot vector problems.
+
+* ------------------------------------------------------------
+* TEST 6 - RESISTOR MISMATCH
+* ------------------------------------------------------------
+
+echo
+echo "========================================"
+echo "TEST 6: RESISTOR MISMATCH"
+echo "========================================"
+
+op
+
+print v(out3) v(out4)
+print @m3[id] @m4[id]
+
+let vod_mismatch = v(out3)-v(out4)
+print vod_mismatch
+
+* ------------------------------------------------------------
+* TEST 7 - INPUT OFFSET VOLTAGE
+* ------------------------------------------------------------
+
+echo
+echo "========================================"
+echo "TEST 7: INPUT OFFSET VOLTAGE"
+echo "========================================"
+
+dc Vid_m -0.05 0.05 0.0005
+
+let vod_offset = v(out3)-v(out4)
+
+wrdata ch04_mismatch_offset.txt v(out3) v(out4) vod_offset
+
+meas dc vos_in WHEN v(out3)=v(out4)
+
+echo
+echo "===== INPUT OFFSET RESULT ====="
+
+print vos_in
+
+* ------------------------------------------------------------
+* COMPLETION
+* ------------------------------------------------------------
+
+echo
+echo "========================================"
+echo "CH04 SIMULATION COMPLETED"
+echo "========================================"
+
+.endc
+.end

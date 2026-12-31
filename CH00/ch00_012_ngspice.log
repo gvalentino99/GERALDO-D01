@@ -1,0 +1,56 @@
+******
+** ngspice-42 : Circuit level simulation program
+** Compiled with KLU Direct Linear Solver
+** The U. C. Berkeley CAD Group
+** Copyright 1985-1994, Regents of the University of California.
+** Copyright 2001-2023, The ngspice team.
+** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html
+** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html
+** Creation Date: Sun Mar 31 20:15:14 UTC 2024
+******
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit:
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+src                                        0.2
+n_nom1                                0.190476
+v_nom                                 0.190476
+n_flt1                                0.133333
+v_flt                                 0.133333
+in_rnom                                 0.1999
+buf_out1                                0.1999
+n_rnom1                                 0.1998
+v_rnom                                  0.1998
+in_rflt                               0.199005
+buf_out2                              0.199005
+n_rflt1                               0.198906
+v_rflt                                0.198906
+lp_rflt#branch                     1.98906e-06
+lp_rnom#branch                       1.998e-06
+lp_flt#branch                      1.33333e-06
+lp_nom#branch                      1.90476e-06
+ebuf2#branch                      -1.98906e-06
+ebuf1#branch                        -1.998e-06
+v1#branch                         -3.27799e-06
+
+
+No. of Data Rows : 3013
+v_nom_1us           =  8.087067e-01
+v_flt_1us           =  2.259793e-01
+v_rnom_1us          =  1.198801e+00
+v_rflt_1us          =  1.193433e+00
+v_nom_1us = 8.087067e-01
+v_flt_1us = 2.259793e-01
+v_rnom_1us = 1.198801e+00
+v_rflt_1us = 1.193433e+00

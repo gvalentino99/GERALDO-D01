@@ -1,0 +1,35 @@
+* CH01 Design Challenge - Trustworthy Gain Primitive (Teaching Model 1.9/1.11)
+.model NMOS_CH1 NMOS (LEVEL=1 VTO=0.5 KP=200u LAMBDA=0.2)
+
+VDD vdd 0 1.8
+* Bias DC 0.6V (VOV=0.1V) + AC 1V + Sinus 10mV peak @ 100kHz
+Vin in 0 DC 0.60 AC 1 SIN(0.60 10m 100k)
+
+RD  vdd out 20k
+M1  out in 0 0 NMOS_CH1 W=43u L=1u
+Cgs in  0   50f
+Cgd in  out 15f
+CL  out 0   2p
+
+.control
+  * 1. Operating Point & Daya DC
+  op
+  let id_ua = -i(VDD)*1e6
+  let pdc_mw = -i(VDD)*1.8*1e3
+  print v(out) id_ua pdc_mw
+
+  * 2. AC Sweep (Gain DC & f_-3dB)
+  ac dec 50 1k 100Meg
+  meas ac av_db FIND vdb(out) AT=10k
+  let av_mag = 10^(av_db/20)
+  let target_db = av_db - 3.01
+  meas ac f_3db WHEN vdb(out)=target_db FALL=1
+  print av_db av_mag f_3db
+
+  * 3. Transient (Cek ayunan 10mV peak -> ~334mVpp tanpa clipping)
+  tran 100n 25u
+  meas tran vout_pp PP v(out) FROM=10u TO=20u
+  meas tran vout_min MIN v(out) FROM=10u TO=20u
+  print vout_pp vout_min
+.endc
+.end

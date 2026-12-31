@@ -1,0 +1,150 @@
+
+* ============================================================
+* CH02 - Self-Biased Beta-Multiplier
+* 1x / 2x / 5x Current Mirror + Startup
+* NGspice 42
+* ============================================================
+
+.model NMOS_T NMOS (LEVEL=1 VTO=0.6 KP=200u LAMBDA=0.04)
+.model PMOS_T PMOS (LEVEL=1 VTO=-0.6 KP=100u LAMBDA=0.05)
+
+* ============================================================
+* SUPPLY
+* DC 3.3V for OP and DC analysis
+* Ramp 0V -> 3.3V in 1us for transient
+* ============================================================
+
+VDD vdd 0 DC 3.3 PWL(0 0 1u 3.3)
+
+* ============================================================
+* 1. BETA-MULTIPLIER CORE
+* ============================================================
+
+MP1 vbp vbp vdd vdd PMOS_T W=20u L=2u
+MP2 vbn vbp vdd vdd PMOS_T W=20u L=2u
+
+MN1 vbn vbn 0 0 NMOS_T W=10u L=2u
+MN2 vbp vbn vr 0 NMOS_T W=40u L=2u
+
+Rref vr 0 5k
+
+* Bias node capacitance
+Cbn vbn 0 0.5p
+Cbp vbp 0 0.5p
+
+* ============================================================
+* 2. STARTUP CIRCUIT
+* ============================================================
+
+Rst vdd vst 500k
+
+M_st_sense vst vbn 0 0 NMOS_T W=10u L=1u
+M_st_inj vbp vst vbn 0 NMOS_T W=2u L=2u
+
+* ============================================================
+* 3. OUTPUT CURRENT MIRROR
+* ============================================================
+
+VO_A voa 0 DC 1.5
+VO_B vob 0 DC 1.5
+VO_C voc 0 DC 1.5
+
+* Branch A = 1x
+MA voa vbn 0 0 NMOS_T W=10u L=2u
+
+* Branch B = 2x
+MB vob vbn 0 0 NMOS_T W=20u L=2u
+
+* Branch C = 5x
+MC voc vbn 0 0 NMOS_T W=50u L=2u
+
+* ============================================================
+* CONTROL
+* ============================================================
+
+.control
+
+* ============================================================
+* A. OPERATING POINT NOMINAL
+* ============================================================
+
+op
+
+* Reference current from resistor voltage
+let iref_u = v(vr)/5k*1e6
+
+* Output branch currents
+let ia_u = -i(VO_A)*1e6
+let ib_u = -i(VO_B)*1e6
+let ic_u = -i(VO_C)*1e6
+
+* Total supply current and power
+let itot_u = -i(VDD)*1e6
+let pq_mw = -i(VDD)*3.3*1e3
+
+* Print results
+echo
+echo ===== OPERATING POINT RESULTS =====
+
+print v(vbn) v(vbp) v(vst)
+print iref_u ia_u ib_u ic_u
+print itot_u pq_mw
+
+* Current mirror ratios
+let ratio_ba = ib_u/ia_u
+let ratio_ca = ic_u/ia_u
+
+echo ===== CURRENT MIRROR RATIOS =====
+
+print ratio_ba ratio_ca
+
+* ============================================================
+* B. OUTPUT COMPLIANCE SWEEP
+* VO_A: 0V -> 3.0V
+* ============================================================
+
+dc VO_A 0 3.0 0.02
+
+let ia_sw = -i(VO_A)*1e6
+
+wrdata ch02_compliance.txt ia_sw
+
+* ============================================================
+* C. SUPPLY VOLTAGE SWEEP
+* VDD: 2.7V -> 3.6V
+* ============================================================
+
+dc VDD 2.7 3.6 0.05
+
+let ia_vdd = -i(VO_A)*1e6
+
+wrdata ch02_vdd_sweep.txt ia_vdd
+
+* ============================================================
+* D. TRANSIENT STARTUP ANALYSIS
+* All nodes initially start from zero using UIC
+* ============================================================
+
+tran 50n 25u uic
+
+let ia_tr = -i(VO_A)*1e6
+
+* Final current at 24us
+meas tran ia_final FIND ia_tr AT=24u
+
+* 95% settling threshold
+let target_95 = 0.95*ia_final
+
+meas tran t_ready WHEN ia_tr=target_95 RISE=1
+
+echo
+echo ===== STARTUP RESULTS =====
+
+print ia_final target_95 t_ready
+
+* Save transient data
+wrdata ch02_startup.txt v(vbn) v(vst) ia_tr
+
+.endc
+
+.end
