@@ -1,0 +1,234 @@
+{
+  "schema_version": "wbs-r4-manifest-1.0",
+  "wbs_id": "GERALDO-D01",
+  "owner": "Geraldo",
+  "track": "ANALOG / RF signal chain",
+  "day": 1,
+  "scope": "Bab 0-6: port, transistor, bias, differential, gain, AFE; seluruh latihan asli, prediksi tangan, Python/SPICE, fault & koreksi, indeks CH00-06",
+  "repository": "https://github.com/gvalentino99/GERALDO-D01",
+  "source_commit": "RUN_FINALIZE_SCRIPT_TO_FILL",
+  "generated_at_utc": "2026-12-31T12:14:00Z",
+  "overall_status": "OPEN",
+  "environment": {
+    "os": "Ubuntu Linux",
+    "python": "python3 (numpy, matplotlib)",
+    "spice": "ngspice"
+  },
+  "replay_commands": [
+    "python3 CH01/ch01_challenge_sweeps.py",
+    "python3 CH02/ch02_bias_sweeps.py",
+    "python3 CH03/ch03_three_topologies.py",
+    "python3 CH04/ch04_design_challenge.py",
+    "python3 CH05/ch05_gain_closure.py",
+    "python3 CH06/ch06_afe_chain.py",
+    "ngspice -b CH00/ch00_012_verify.cir",
+    "ngspice -b CH01/ch01_design_challenge.cir",
+    "ngspice -b CH02/ch02_beta_multiplier.cir",
+    "ngspice -b CH04/ch04_verify.cir",
+    "ngspice -b CH05/ch05_mirror_diff.cir"
+  ],
+  "chapters": [
+    {
+      "chapter": "CH00",
+      "status": "PARTIAL",
+      "artifacts": [
+        {
+          "path": "CH00/ch00_012_verify.cir",
+          "type": "spice_netlist",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH00/ch00_012_ngspice.log",
+          "type": "spice_log",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH00/ch00_08_sweep_rs.png",
+          "type": "plot",
+          "sha256": "PENDING"
+        }
+      ],
+      "open_items": [
+        "Dokumen laporan/prediksi tangan (.docx/.md) di folder CH00/"
+      ]
+    },
+    {
+      "chapter": "CH01",
+      "status": "PARTIAL",
+      "artifacts": [
+        {
+          "path": "CH01/ch01_challenge_sweeps.py",
+          "type": "python_model",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH01/ch01_design_challenge.cir",
+          "type": "spice_netlist",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH01/ch01_ngspice.log",
+          "type": "spice_log",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH01/ch01_challenge_sweeps.png",
+          "type": "plot",
+          "sha256": "PENDING"
+        }
+      ],
+      "open_items": [
+        "Raw log ngspice untuk kondisi FAIL sebelum repair (F1/F2/F3)",
+        "Dokumen laporan/prediksi tangan (.docx/.md) di folder CH01/"
+      ]
+    },
+    {
+      "chapter": "CH02",
+      "status": "PARTIAL",
+      "artifacts": [
+        {
+          "path": "CH02/ch02_bias_sweeps.py",
+          "type": "python_model",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH02/ch02_beta_multiplier.cir",
+          "type": "spice_netlist",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH02/ch02_ngspice_interactive.log",
+          "type": "spice_log",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH02/ch02_run.log",
+          "type": "spice_log",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH02/ch02_bias_sweeps.png",
+          "type": "plot",
+          "sha256": "PENDING"
+        }
+      ],
+      "open_items": [
+        "Dokumen laporan/prediksi tangan (.docx/.md) di folder CH02/"
+      ]
+    },
+    {
+      "chapter": "CH03",
+      "status": "OPEN",
+      "artifacts": [
+        {
+          "path": "CH03/ch03_three_topologies.py",
+          "type": "python_model",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH03/ch03_run.log",
+          "type": "spice_log",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH03/ch03_output_preview.log",
+          "type": "spice_log",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH03/ch03_three_topologies.png",
+          "type": "plot",
+          "sha256": "PENDING"
+        }
+      ],
+      "open_items": [
+        "Netlist SPICE (.cir) untuk CH03 belum tercantum di folder CH03/",
+        "Dokumen laporan/prediksi tangan (.docx/.md) di folder CH03/"
+      ]
+    },
+    {
+      "chapter": "CH04",
+      "status": "PARTIAL",
+      "artifacts": [
+        {
+          "path": "CH04/ch04_design_challenge.py",
+          "type": "python_model",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH04/ch04_verify.cir",
+          "type": "spice_netlist",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH04/ch04_ngspice.log",
+          "type": "spice_log",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH04/ch04_design_challenge.png",
+          "type": "plot",
+          "sha256": "PENDING"
+        }
+      ],
+      "open_items": [
+        "Dokumen laporan/prediksi tangan (.docx/.md) di folder CH04/"
+      ]
+    },
+    {
+      "chapter": "CH05",
+      "status": "PARTIAL",
+      "artifacts": [
+        {
+          "path": "CH05/ch05_gain_closure.py",
+          "type": "python_model",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH05/ch05_mirror_diff.cir",
+          "type": "spice_netlist",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH05/ch05_run_part1.log",
+          "type": "spice_log",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH05/ch05_run_part2.log",
+          "type": "spice_log",
+          "sha256": "PENDING"
+        },
+        {
+          "path": "CH05/ch05_sweeps.png",
+          "type": "plot",
+          "sha256": "PENDING"
+        }
+      ],
+      "open_items": [
+        "Dokumen laporan/prediksi tangan (.docx/.md) di folder CH05/"
+      ]
+    },
+    {
+      "chapter": "CH06",
+      "status": "OPEN",
+      "artifacts": [
+        {
+          "path": "CH06/ch06_afe_chain.py",
+          "type": "python_model",
+          "sha256": "PENDING"
+        }
+      ],
+      "open_items": [
+        "Netlist SPICE (.cir) CH06 belum dibuat",
+        "Raw log ngspice CH06 belum dijalankan (NOT RUN)",
+        "Plot sweep (.png) CH06 belum dihasilkan",
+        "Dokumen laporan/prediksi tangan (.docx/.md) di folder CH06/"
+      ]
+    }
+  ],
+  "index_file": {
+    "path": "README.md",
+    "sha256": "PENDING"
+  }
+}
